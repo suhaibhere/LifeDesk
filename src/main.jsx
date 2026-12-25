@@ -144,37 +144,21 @@ function App(){
    <div className="sidebottom"><div className="sidecaption">REMINDERS</div><button className="alerttoggle" onClick={enableAlerts}><Bell size={18}/><span>{permission==='granted'?'Browser alerts on':'Enable browser alerts'}</span></button><button className="alerttoggle" onClick={toggleSound} aria-pressed={sound}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}<span>Alarm sound {sound?'on':'off'}</span></button><small>Keep LifeDesk open to receive reminders.</small></div>
   </aside>
   <main>
-   <header><button className="mobile" onClick={()=>setMenu(!menu)} aria-label="Toggle navigation"><Menu size={21}/></button><div className="crumb">Workspace <ChevronRight size={14}/> <b>{page}</b></div><button className="headbell" onClick={enableAlerts} title="Configure browser alerts"><Bell size={19}/><span className={permission==='granted'?'on':'off'}/></button></header>
+   <header><button className="mobile" onClick={()=>setMenu(!menu)} aria-label="Toggle navigation"><Menu size={21}/></button><div className="crumb">Workspace <ChevronRight size={14}/> <b>{page}</b></div><span className="headerdate">{formatDate(now,{weekday:'short',month:'short',day:'numeric'})}</span><button className="headbell" onClick={enableAlerts} title="Configure browser alerts"><Bell size={19}/><span className={permission==='granted'?'on':'off'}/></button></header>
    <div className="content">
-    <div className="titleline"><div><div className="kicker">{page==='Overview'?'YOUR PERSONAL WORKSPACE':'LIFEDESK WORKSPACE'}</div><h1>{page==='Overview'?'Life overview':page}</h1><p className="intro">{{Overview:'A clear view of everything you need to remember.',Deadlines:'Manage tasks, appointments and recurring reminders.',Calendar:'See your deadlines by date.',Documents:'Keep important files together on this device.','Public board':'Community deadlines stored in the cloud.',Settings:'Manage alerts and your local workspace data.'}[page]}</p></div>
+    <div className="titleline"><div><h1>{page==='Overview'?'Life overview':page}</h1><p className="intro">{{Overview:'Your deadlines, documents and activity at a glance.',Deadlines:'Manage tasks, appointments and recurring reminders.',Calendar:'See your deadlines by date.',Documents:'Keep important files together on this device.','Public board':'Community deadlines stored in the cloud.',Settings:'Manage alerts and your local workspace data.'}[page]}</p></div>
     <div className="titleactions">{(page==='Overview'||page==='Deadlines')&&<button className="outline" onClick={()=>setModal({type:'notice'})}><ClipboardPaste size={16}/> Import notice</button>}
     {!['Settings','Public board'].includes(page)&&<button className="primary" onClick={page==='Documents'?()=>setModal({type:'document'}):addTask}><Plus size={18}/>{page==='Documents'?'Add document':'New deadline'}</button>}</div></div>
     {page==='Overview'&&<>
-     <section className="dayhero">
-      <div className="herocopy"><div className="herodate"><CalendarDays size={14}/>{formatDate(now,{weekday:'long',month:'long',day:'numeric'})}</div>
-       <h2>Your day, organized.</h2><p>{today.length?today.length+' deadline'+(today.length===1?' is':'s are')+' scheduled for today.':'Your schedule is clear today. Keep your next steps in view.'}</p>
-       <button className="herobutton" onClick={addTask}><Plus size={16}/> Add a reminder</button>
-      </div>
-      <div className="heroart" aria-hidden="true">
-       <div className="artshadow"/>
-       <div className="artcalendar"><div className="artbinding"><i/><i/></div>
-        <div className="artmonth">{formatDate(now,{month:'short'}).toUpperCase()}</div>
-        <div className="artday">{new Date(now).getDate()}</div>
-        <div className="artgrid">{Array.from({length:12},(_,i)=><i key={i} className={i===5?'marked':''}/>)}</div>
-       </div>
-       <div className="artbadge"><Check size={22} strokeWidth={3}/></div>
-       <div className="artspark sparkone"/><div className="artspark sparktwo"/>
-      </div>
-     </section>
      <div className="metrics">
-      {[['Due today',today.length,Clock,'Scheduled today','mint'],['Overdue',overdue.length,AlarmClock,'Needs attention','peach'],['Open deadlines',open.length,ListTodo,'Across all categories','blue'],['Documents',docs.length,FolderOpen,'Saved locally','lavender']].map(([label,n,Icon,sub,tone])=><div className="metric" key={label}><div className={'metricicon '+tone}><Icon size={20}/></div><div className="metriclabel">{label}</div><strong>{n}</strong><small>{sub}</small></div>)}
+      {[['Due today',today.length,Clock,'Scheduled today'],['Overdue',overdue.length,AlarmClock,'Needs attention'],['Open deadlines',open.length,ListTodo,'Across all categories'],['Documents',docs.length,FolderOpen,'Saved locally']].map(([label,n,Icon,sub])=><div className={'metric '+(label==='Overdue'&&n?'attention':'')} key={label}><div className="metriclabel"><Icon size={16}/>{label}</div><strong>{n}</strong><small>{sub}</small></div>)}
      </div>
-     <div className="columns"><section className="card"><div className="cardhead"><div><div className="kicker">SCHEDULE</div><h2>Upcoming deadlines</h2></div><button className="textbtn" onClick={()=>go('Deadlines')}>View all <ArrowUpRight size={15}/></button></div>
+     <div className="columns"><section className="card agenda"><div className="cardhead"><div><h2>Upcoming deadlines</h2><p className="sectionnote">Your next items, in date order</p></div><button className="textbtn" onClick={()=>go('Deadlines')}>View all <ArrowUpRight size={15}/></button></div>
       {open.length?<TaskList tasks={open.slice(0,5)} {...taskProps}/>:<Empty icon={ListTodo} title="Your schedule is clear" text="Add a deadline to keep track of the things that matter." action="Add a deadline" onAction={addTask}/>}
      </section>
-     <section className="card"><div className="kicker">ACTIVITY</div><h2>Weekly progress</h2><p className="muted">Deadlines completed in the last 7 days</p>
+     <section className="card activitycard"><h2>Weekly activity</h2><p className="sectionnote">Completed deadlines · last 7 days</p>
       <div className="chart" aria-label="Weekly completed deadlines">{activity.map(a=><div className="chartcol" key={a.date}><div className="chartbar"><i style={{height:(a.count/Math.max(1,...activity.map(x=>x.count))*100)+'%'}}/><b>{a.count}</b></div><small>{a.label}</small></div>)}</div>
-      <div className="chartfoot"><span className="dot"/> {activity.reduce((s,a)=>s+a.count,0)} completed this week</div>
+      <div className="chartfoot"><span className="dot"/> {activity.reduce((s,a)=>s+a.count,0)} completed in the last 7 days</div>
      </section></div>
      <section className="card reminderbox"><div className="remicon"><Bell size={21}/></div><div><h2>Reminder alerts</h2><p className="muted">{permission==='granted'?'Browser notifications are enabled. Keep this app open for alerts.':'Enable browser notifications for deadline reminders while LifeDesk is open.'}</p></div>{permission!=='granted'&&<button className="outline" onClick={enableAlerts}>Enable alerts</button>}</section>
     </>}
